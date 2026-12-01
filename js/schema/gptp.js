@@ -7,6 +7,7 @@
   const CONFORMANCE_2011 = 'IEEE802.1AS-2011';
   const CONFORMANCE_2020 = 'IEEE802.1AS-2020';
   const is2020 = (ctx) => ctx.get('gptp_config.conformance') === CONFORMANCE_2020;
+  const isExternalPortConfig = (ctx) => ctx.get('gptp_config.external_port_config');
 
   const TIME_SOURCES = [
     { value: 0x10, label: '16 (0x10) Atomic clock' },
@@ -368,7 +369,26 @@
         'Can raise neighbor prop delay threshold',
         'Whether neighborPropDelayThresh can be configured to a value above 10 ms. A port whose measured link delay exceeds this threshold is not asCapable; the IEEE 802.1AS default for copper links is 800 ns.'
       ),
-
+      
+      /* ---- External port config ---- */
+            {
+        key: 'external_port_config',
+        label: 'DUT is configured externaly',
+        type: 'bool',
+        default: false,
+        group: 'External port config',
+        help:
+          'Whether externalPortConfig of DUT is set to true',
+      },
+      {
+        key: 'doesnt_send_pdelay_req',
+        label: 'DUT is configured externaly and doesn\'t send PDelay requests',
+        type: 'bool',
+        default: false,
+        group: 'External port config',
+        when: isExternalPortConfig,
+        help: 'Whether externalPortConfig of DUT is set to true and DUT doesn\'t send PDelay requests'
+      },
       /* ---- Avnu requirements ---- */
       {
         key: 'supports_avnu_ptp5',

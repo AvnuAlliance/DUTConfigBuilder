@@ -338,9 +338,7 @@
   var aets = searchParams.has('aets') && searchParams.get('aets') == 'true';
   
   if (aets) {
-      window.chrome.webview.addEventListener("message", (event) => {
-          importFile(event.data)
-      });
+
       $('btn-copy').style.display = 'none';
       $('btn-download').textContent = "Use and Store Configuration"
       saveFile = (fileName, jsonContent) => {
@@ -348,6 +346,11 @@
             window.chrome.webview.postMessage({ "action": "save", "name": fileName, "content": jsonContent })
         }
       };
-      window.chrome.webview.postMessage({ "action": "ready" })
+      if (window.chrome.webview) {
+          window.chrome.webview.addEventListener("message", (event) => {
+              importFile(event.data)
+          });
+          window.chrome.webview.postMessage({ "action": "ready" })
+      }
   }
 })();

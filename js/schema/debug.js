@@ -9,7 +9,7 @@
     ['allow_no_default_biases', 'Skip the check of the gPTP bias values configured on the Linux test machine.'],
     ['gptp_skip_port_iteration', 'Skip the dialog in gPTP test cases 6.x, 7.x, 8.1 and 23.1 that asks you to move the cable to the other Ethernet port.'],
     ['allow_pre_part_link_toggle', 'Take the Ethernet link down and up in the gPTP test cases.'],
-    ['allow_experimental_profishark', 'Skip the ProfiShark firmware check.'],
+    ['allow_experimental_profishark', 'Skip the ProfiShark firmware check.'],    
   ];
 
   DCT.defineSection({
