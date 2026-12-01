@@ -274,13 +274,9 @@
     DCT.ui.toast('All settings cleared.');
   });
 
-  $('btn-import').addEventListener('click', () => $('file-import').click());
-  $('file-import').addEventListener('change', async (e) => {
-    const file = e.target.files[0];
-    e.target.value = '';
-    if (!file) return;
+  var importFile = async (file) => {
     try {
-      const obj = DCT.parseLenientJson(await file.text());
+      const obj = DCT.parseLenientJson(file);
       if (!util.isPlainObject(obj)) throw new Error('the file does not contain a JSON object');
       const { unknown } = store.load(obj);
       build();
@@ -289,6 +285,14 @@
     } catch (err) {
       DCT.ui.toast('Could not import ' + file.name + ': ' + err.message, 'error');
     }
+  }
+    
+  $('btn-import').addEventListener('click', () => $('file-import').click());
+  $('file-import').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    await importFile(await file.text());
   });
 
   $('btn-copy').addEventListener('click', async () => {
@@ -304,18 +308,21 @@
     DCT.ui.toast('Copied to clipboard.');
   });
 
-  $('btn-download').addEventListener('click', () => {
-    const errs = issues.filter((i) => i.level === 'error').length;
-    if (errs && !confirm('The configuration still has ' + errs + (errs === 1 ? ' error' : ' errors') + '. Download anyway?')) return;
-    const base = String(store.get('name') || 'dut').trim().replace(/[^\w.-]+/g, '_') || 'dut';
-    const fileName = base + '_dut_config.json';
-    const url = URL.createObjectURL(new Blob([currentJson + '\n'], { type: 'application/json' }));
+  let saveFile = (fileName, jsonContent) => {
+    const url = URL.createObjectURL(new Blob([jsonContent + '\n'], { type: 'application/json' }));
     const a = el('a', { href: url, download: fileName });
     document.body.append(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     DCT.ui.toast('Downloaded ' + fileName + '.');
+  };
+  $('btn-download').addEventListener('click', () => {
+    const errs = issues.filter((i) => i.level === 'error').length;
+    if (errs && !confirm('The configuration still has ' + errs + (errs === 1 ? ' error' : ' errors') + '. Download anyway?')) return;
+    const base = String(store.get('name') || 'dut').trim().replace(/[^\w.-]+/g, '_') || 'dut';
+    const fileName = base + '_dut_config.json';
+    saveFile(fileName, currentJson);
   });
 
   $('btn-pdf').addEventListener('click', () => {
@@ -326,4 +333,21 @@
   });
 
   build();
+  
+  let searchParams = new URLSearchParams(window.location.search)
+  var aets = searchParams.has('aets') && searchParams.get('aets') == 'true';
+  
+  if (aets) {
+      window.chrome.webview.addEventListener("message", (event) => {
+          importFile(event.data)
+      });
+      $('btn-copy').style.display = 'none';
+      $('btn-download').textContent = "Use and Store Configuration"
+      saveFile = (fileName, jsonContent) => {
+        if (window.chrome.webview) {
+            window.chrome.webview.postMessage({ "action": "save", "name": fileName, "content": jsonContent })
+        }
+      };
+      window.chrome.webview.postMessage({ "action": "ready" })
+  }
 })();
